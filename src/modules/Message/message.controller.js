@@ -14,7 +14,7 @@ messagecontroller.post("/send", async (req, res, next) => {
             message: "Recipient ID and content are required"
         });
     }
-    const newMessage = createMessageService({
+    const newMessage = await createMessageService({
         content,
         receiver: receiverId 
     });
@@ -44,7 +44,7 @@ messagecontroller.get("/inbox", authMiddleware, async (req, res, next) => {
         next(error);
     }});
 
-    messagecontroller.get("/all", authMiddleware, roleMiddleware(['admin', 'user']), async (req, res, next) => {
+    messagecontroller.get("/all", authMiddleware, roleMiddleware(['admin']), async (req, res, next) => {
         try {
             const messages = await getAllMessagesService();
             return res.status(200).json({

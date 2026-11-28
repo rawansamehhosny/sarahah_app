@@ -1,0 +1,54 @@
+# Render Blueprint: API (free web service) + Redis-compatible Key Value (free).
+# MongoDB lives on MongoDB Atlas; secrets marked `sync: false` are entered in the Render dashboard.
+services:
+  - type: web
+    name: sarahah-api
+    runtime: node
+    plan: free
+    region: frankfurt # closest Render region to Egypt; must match the Key Value region
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: RUN_WORKER_IN_PROCESS
+        value: "true"
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: sarahah-redis
+          property: connectionString
+      - key: MONGO_URI
+        sync: false
+      - key: ENCRYPTION_KEY # 64-char hex string
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: EMAIL_FROM # a sender verified in Brevo
+        sync: false
+      - key: ALLOWED_ORIGINS # frontend origins, comma-separated (Swagger on this host is always allowed)
+        value: "http://localhost:3000,http://localhost:5173"
+      - key: JWT_ACCESS_SECRET_USER
+        generateValue: true
+      - key: JWT_REFRESH_SECRET_USER
+        generateValue: true
+      - key: JWT_ACCESS_SECRET_ADMIN
+        generateValue: true
+      - key: JWT_REFRESH_SECRET_ADMIN
+        generateValue: true
+      - key: JWT_ACCESS_EXP_USER
+        value: 15m
+      - key: JWT_REFRESH_EXP_USER
+        value: 7d
+      - key: JWT_ACCESS_EXP_ADMIN
+        value: 15m
+      - key: JWT_REFRESH_EXP_ADMIN
+        value: 7d
+      - key: GOOGLE_CLIENT_ID # optional: only for Google sign-in
+        sync: false
+
+  - type: keyvalue
+    name: sarahah-redis
+    plan: free
+    region: frankfurt
+    maxmemoryPolicy: noeviction # required by BullMQ
+    ipAllowList: [] # only reachable from Render services in the same region

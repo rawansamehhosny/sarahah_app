@@ -11,8 +11,11 @@ import { connectRedis } from './config/redis.config.js';
 import * as redisService from './services/redis.services.js';
 import { corsOptions } from './config/cors.config.js';
 import helmet from 'helmet';
+import { setupSwagger } from './docs/swagger.js';
 
 const app = express();
+// Render (and most hosts) sit behind a proxy: trust it so req.ip is the real client IP
+app.set('trust proxy', 1);
 app.use(express.json());
 
 const port = envConfig.app.port;
@@ -29,6 +32,9 @@ app.use(async (req, res, next) => {
 
 // CORS & Security configuration
 app.use(cors(corsOptions), helmet());
+
+// API docs (Swagger UI) — mounted after helmet with a relaxed CSP for the docs page only
+setupSwagger(app);
 
 // Serve static files from the uploads directory
 app.use("/uploads", express.static("uploads")); // 💡 تعديل بسيط: أضفت الـ slash عشان المسار يبقى مظبوط "/uploads"
@@ -56,6 +62,12 @@ const startApp = async () => {
   try {
     await dbconnect();
     await connectRedis();
+
+    // On hosts without background workers (e.g. Render free), run the BullMQ email worker in this process
+    if (process.env.RUN_WORKER_IN_PROCESS === 'true') {
+      await import('./email.worker.js');
+    }
+
     app.listen(port, () => {
       console.log(`Server is running on port ${port}`);
     });

@@ -18,7 +18,11 @@ usercontroller.get('/profile', authMiddleware, unifiedResponseMiddleware(async (
 
 usercontroller.patch('/profile-update', authMiddleware, unifiedResponseMiddleware(async (req, res, next) => {
       const userId = req.user._id;
-      const updateData = req.body;
+      // Only allow safe profile fields — never role, email, password, status or isEmailVerified from the client
+      const allowedFields = ['firstName', 'lastName', 'gender'];
+      const updateData = Object.fromEntries(
+          Object.entries(req.body || {}).filter(([key]) => allowedFields.includes(key))
+      );
       const updateUser = await updateUserProfileService(userId, updateData);
       return {
           data: updateUser

@@ -32,13 +32,14 @@ export const comparePassword = async (password, hashedPassword) => {
 }
 
 //Asymmetric encryption
-const publicKey = fs.readFileSync('./keys/public.pem', 'utf8');
-const privateKey = fs.readFileSync('./keys/private.pem', 'utf8');
+// Keys are loaded lazily (env var first, then ./keys/*.pem) so the app can boot on hosts where the
+// .pem files are not deployed — they are gitignored and only needed when these functions are called.
+const loadKey = (envName, filePath) => process.env[envName]?.replace(/\\n/g, '\n') || fs.readFileSync(filePath, 'utf8');
 
 // Asymmetric publickey functions
 export const encryptWithPublicKey = (plainText) => {
     const encrypted = crypto.publicEncrypt({
-        key: publicKey,
+        key: loadKey('RSA_PUBLIC_KEY', './keys/public.pem'),
         padding: crypto.constants.RSA_PKCS1_OAEP_PADDING,
         oaepHash: 'sha256'
     }, Buffer.from(plainText, 'utf8'));
@@ -49,7 +50,7 @@ return encrypted.toString('hex');
 export const decryptWithPrivateKey = (encryptedText) => {
     const decrypted = crypto.privateDecrypt(
         {
-        key: privateKey,
+        key: loadKey('RSA_PRIVATE_KEY', './keys/private.pem'),
         padding: crypto.constants.RSA_PKCS1_OAEP_PADDING,
         oaepHash: 'sha256'
         },Buffer.from(encryptedText, 'hex'));

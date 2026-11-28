@@ -31,8 +31,8 @@ const sendAndSaveOtpHelper = async (user, otp) => {
     const EXPIRE_TIME = 5 * 60; // 5 دقائق
 
     //save the OTP in Redis with an expiration time of 5 minutes
-    await set(`otp:${user.email}`, otp, 'EX', EXPIRE_TIME);
-    await set(`otp:verify:${otp}`, user._id.toString(), 'EX', EXPIRE_TIME);
+    await set(`otp:${user.email}`, otp, { EX: EXPIRE_TIME });
+    await set(`otp:verify:${otp}`, user._id.toString(), { EX: EXPIRE_TIME });
 
     // send the OTP email using the email queue
     const emailHtmlContent = welcomeOtpTemplate(user.firstName, otp);

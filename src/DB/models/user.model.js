@@ -56,13 +56,11 @@ const userSchema = new mongoose.Schema({
         enum: Object.values(PROVIDESR),
         default: PROVIDESR.SYSTEM
     },
+    // No default: local users simply don't have this field.
+    // The unique index is partial, so it only applies to users who signed up with Google
+    // (a plain unique index treats null as a value and allowed only ONE non-Google user).
     googlesub: {
-        type: String,
-        default: null,
-        index: {
-            unique: true,
-            name: 'google_sub_unique_index'
-        }
+        type: String
      },
      isEmailVerified: {
         type: Boolean,
@@ -72,6 +70,11 @@ const userSchema = new mongoose.Schema({
     timestamps: true, 
     toJSON: { virtuals: true },
 });
+
+userSchema.index(
+    { googlesub: 1 },
+    { unique: true, name: 'google_sub_unique_partial', partialFilterExpression: { googlesub: { $type: 'string' } } }
+);
 
 userSchema.virtual('fullName').get(function () {
     return `${this.firstName} ${this.lastName}`;

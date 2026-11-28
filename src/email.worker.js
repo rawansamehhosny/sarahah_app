@@ -6,9 +6,12 @@ import { verifyEmailTransporter } from "./client/email.client.js";
 // Create a worker to process email jobs
 console.log("worker started processing job");
 
-verifyEmailTransporter().catch((error) => {
-    console.error("Email transporter verification failed:", error);
-});
+// SMTP verification only matters when SMTP is used (no Brevo API key)
+if (!process.env.BREVO_API_KEY) {
+    verifyEmailTransporter().catch((error) => {
+        console.error("Email transporter verification failed:", error);
+    });
+}
 
 const emailWorker = new Worker("emailQueue", async job => {
     const { email, subject, htmlContent } = job.data;

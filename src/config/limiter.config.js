@@ -6,21 +6,20 @@ import { TooManyRequestsError } from "../Utils/errors/exceptions.js";
 import { getIPLocation } from "../Utils/iplocation.utils.js";
 
 export const limiter = RateLimit({
-    windowMs: 1, // 1 millisecond window for testing purposes
+    windowMs: 60 * 1000, // 1 minute window
 
     max: async (req) => {
         //  تعديل req.socket عشان الأمان وضمان عدم ضرب الأيرور
-        const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
-        const location = await getIPLocation(ip);
+        const location = await getIPLocation(req.ip);
 
 
         switch (location?.country) {
             case 'EG':
-                return 10; // Limit for Egypt
+                return 60; // Limit for Egypt
             case 'US':
-                return 10; // Limit for USA
+                return 60; // Limit for USA
             default:
-                return 10; // Default limit for other countries
+                return 60; // Default limit for other countries
         }
     },
 
@@ -33,8 +32,7 @@ export const limiter = RateLimit({
     skipSuccessfulRequests: false,
 
     keyGenerator: (req, res) => {
-        const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
-        const sanitizedIp = ipKeyGenerator(ip);
+        const sanitizedIp = ipKeyGenerator(req.ip); // req.ip respects 'trust proxy'
         return `${sanitizedIp}_${req.method}_${req.path}`;
     },
 

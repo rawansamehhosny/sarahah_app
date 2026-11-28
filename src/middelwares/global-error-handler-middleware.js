@@ -1,7 +1,7 @@
 import envConfig from "../config/env.config.js";
 
 const globalErrorHandler = (err, req, res, next) => {
-    const statusCode = err.statusCode || err.cause?.statusCode || 500;
+    const statusCode = err.statusCode || (typeof err.cause === 'number' ? err.cause : err.cause?.statusCode) || 500;
     const message = err.message || 'Internal Server Error';
     const errorCode = err.code || (typeof err.cause === 'string' ? err.cause : 'INTERNAL_SERVER_ERROR');
 

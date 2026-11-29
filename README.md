@@ -9,6 +9,10 @@ A RESTful backend for an anonymous messaging platform (Sarahah-style), built wit
 ![BullMQ](https://img.shields.io/badge/BullMQ-Queues-E0234E?style=flat-square)
 ![JWT](https://img.shields.io/badge/JWT-000000?style=flat-square&logo=jsonwebtokens&logoColor=white)
 
+🚀 **Live API:** [sarahah-api.onrender.com](https://sarahah-api.onrender.com) · 📖 **Interactive docs (Swagger):** [sarahah-api.onrender.com/docs](https://sarahah-api.onrender.com/docs)
+
+> Hosted on Render's free plan — the first request after a period of inactivity can take ~1 minute while the server wakes up.
+
 ---
 
 ## ✨ Features
@@ -72,6 +76,13 @@ npm run worker   # start the email worker in a second terminal
 ```
 
 > Requirements: Node.js 20+, MongoDB (replica set), Redis.
+
+## ☁️ Deployment
+
+Deployed on **Render** with the included [`render.yaml`](render.yaml) Blueprint (free web service + free Key Value for Redis) and **MongoDB Atlas**.
+Because Render's free plan blocks SMTP and has no background workers, the app supports:
+- `BREVO_API_KEY` / `EMAIL_FROM` — send email over Brevo's HTTP API instead of SMTP
+- `RUN_WORKER_IN_PROCESS=true` — run the BullMQ email worker inside the API process
 
 ---
 
